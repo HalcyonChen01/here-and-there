@@ -1,0 +1,51 @@
+{
+  "entities": {
+    "Memory": {
+      "title": "Memory",
+      "description": "Information about a user's memory and their migration to Hong Kong.",
+      "type": "object",
+      "properties": {
+        "hometown": {
+          "type": "string",
+          "description": "The user's place of origin."
+        },
+        "object": {
+          "type": "string",
+          "description": "The specific object associated with the memory."
+        },
+        "memoryType": {
+          "type": "string",
+          "description": "The type of memory.",
+          "enum": ["Food / Taste", "Nature / Weather", "Street / Architecture", "Family / Interior", "Sound / Smell"]
+        },
+        "urbanExperience": {
+          "type": "string",
+          "description": "The specific moment in Hong Kong that makes them aware they are here."
+        },
+        "feeling": {
+          "type": "string",
+          "description": "The spatial feeling describing their state in HK."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The time the memory was recorded."
+        },
+        "coordinates": {
+           "type": "object",
+           "properties": {
+             "lat": { "type": "number" },
+             "lng": { "type": "number" }
+           }
+        }
+      },
+      "required": ["hometown", "object", "memoryType", "urbanExperience", "feeling", "createdAt"]
+    }
+  },
+  "firestore": {
+    "memories/{memoryId}": {
+      "schema": "Memory",
+      "description": "A collection of memories submitted by users."
+    }
+  }
+}

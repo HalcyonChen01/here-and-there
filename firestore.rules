@@ -1,0 +1,35 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isValidId(id) { 
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); 
+    }
+    
+    function isValidMemory(data) {
+      return data.keys().hasAll(['hometown', 'object', 'memoryType', 'urbanExperience', 'feeling', 'coordinates', 'createdAt']) &&
+             data.keys().size() >= 7 &&
+             data.hometown is string && data.hometown.size() <= 200 &&
+             data.object is string && data.object.size() <= 500 &&
+             data.memoryType in ['Food / Taste', 'Nature / Weather', 'Street / Architecture', 'Family / Interior', 'Sound / Smell'] &&
+             data.urbanExperience is string && data.urbanExperience.size() <= 500 &&
+             data.feeling is string && data.feeling.size() <= 200 &&
+             data.coordinates is map &&
+             data.coordinates.lat is number &&
+             data.coordinates.lng is number &&
+             data.createdAt is timestamp;
+    }
+
+    match /memories/{memoryId} {
+      allow read: if true; // Public access for visualization
+      allow create: if isValidMemory(request.resource.data) && request.resource.data.createdAt == request.time;
+      allow delete: if true; // Enabled for debugging as requested
+      allow update: if false; 
+    }
+  }
+}
